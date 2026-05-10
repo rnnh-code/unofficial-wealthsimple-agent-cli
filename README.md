@@ -2,7 +2,9 @@
 
 Unofficial read-only Wealthsimple CLI + MCP server for giving local AI agents structured access to your own portfolio data.
 
-Connect Wealthsimple once, sync your data locally, then let an agent query it through normal terminal commands or MCP tools.
+Connect Wealthsimple once, sync your data locally, then let any local AI agent query it through normal terminal commands or MCP tools.
+
+The promise is simple: point an agent at your synced Wealthsimple data without giving it your Wealthsimple password or any ability to trade.
 
 ```sh
 wealthsimple sync
@@ -41,6 +43,20 @@ Example agent tasks:
 - "Tell me what data is available and what is missing."
 
 The agent can observe and summarize. It cannot trade.
+
+## For Agent Builders
+
+This repo is meant to be usable code, not just a demo.
+
+An agent builder can:
+
+- Clone the repo.
+- Build the CLI and MCP server.
+- Connect their own Wealthsimple account through the browser portal.
+- Run `wealthsimple sync` when they want fresh data.
+- Give their agent either CLI commands with `--json` output or the MCP server tools.
+
+That keeps the agent experience simple: agents get structured personal finance data, while the human keeps control of connection, refresh, local storage, and deletion.
 
 ## How It Works
 
@@ -180,7 +196,7 @@ See [examples/snapshot.json](examples/snapshot.json) for fake, public-safe outpu
 
 ## Roadmap
 
-The current version is a usable local reference implementation.
+The current version is a usable local reference implementation for agent-readable Wealthsimple data.
 
 Future versions could make setup feel more like a consumer product by adding a hosted connect service:
 
