@@ -1,0 +1,316 @@
+openapi: 3.0.3
+info:
+  title: Wealthsimple Read-Only SnapTrade Subset
+  version: 0.1.0
+  description: Read-only SnapTrade API subset used to scaffold a private Wealthsimple investment data CLI.
+servers:
+  - url: https://api.snaptrade.com/api/v1
+paths:
+  /snapTrade/registerUser:
+    post:
+      operationId: registerSnapTradeUser
+      summary: Register a SnapTrade user
+      description: Registers the local user and returns the SnapTrade user secret that must be stored securely.
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  type: string
+      responses:
+        "200":
+          description: SnapTrade user credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSecret"
+  /snapTrade/login:
+    post:
+      operationId: loginSnapTradeUser
+      summary: Generate read-only connection portal URL
+      description: Returns a short-lived SnapTrade Connection Portal URL. The request body must use connectionType=read.
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/UserSecret"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                broker:
+                  type: string
+                  example: WEALTHSIMPLE
+                connectionType:
+                  type: string
+                  enum: [read]
+                immediateRedirect:
+                  type: boolean
+                customRedirect:
+                  type: string
+      responses:
+        "200":
+          description: Connection Portal URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  redirectURI:
+                    type: string
+                  sessionId:
+                    type: string
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: List read-only investment accounts
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/UserSecret"
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+  /accounts/{accountId}/balances:
+    get:
+      operationId: listAccountBalances
+      summary: List balances for one account
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/UserSecret"
+        - $ref: "#/components/parameters/AccountId"
+      responses:
+        "200":
+          description: Account balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Balance"
+  /accounts/{accountId}/positions:
+    get:
+      operationId: listAccountPositions
+      summary: List positions for one account
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/UserSecret"
+        - $ref: "#/components/parameters/AccountId"
+      responses:
+        "200":
+          description: Account positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Position"
+  /accounts/{accountId}/activities:
+    get:
+      operationId: listAccountActivities
+      summary: List activities for one account
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/UserSecret"
+        - $ref: "#/components/parameters/AccountId"
+        - name: offset
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated account activities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Activity"
+                  pagination:
+                    type: object
+                    properties:
+                      offset:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+components:
+  parameters:
+    ClientId:
+      name: clientId
+      in: query
+      required: true
+      schema:
+        type: string
+    Timestamp:
+      name: timestamp
+      in: query
+      required: true
+      schema:
+        type: integer
+    UserId:
+      name: userId
+      in: query
+      required: true
+      schema:
+        type: string
+    UserSecret:
+      name: userSecret
+      in: query
+      required: true
+      schema:
+        type: string
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    UserSecret:
+      type: object
+      properties:
+        userId:
+          type: string
+        userSecret:
+          type: string
+    Money:
+      type: object
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        brokerage_authorization:
+          type: string
+        name:
+          type: string
+        number:
+          type: string
+        institution_name:
+          type: string
+        status:
+          type: string
+        raw_type:
+          type: string
+        account_category:
+          type: string
+        balance:
+          type: object
+          properties:
+            total:
+              $ref: "#/components/schemas/Money"
+    Balance:
+      type: object
+      properties:
+        currency:
+          type: object
+          properties:
+            code:
+              type: string
+            name:
+              type: string
+        cash:
+          type: number
+        buying_power:
+          type: number
+    Position:
+      type: object
+      properties:
+        symbol:
+          type: object
+          properties:
+            symbol:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                raw_symbol:
+                  type: string
+                description:
+                  type: string
+                currency:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+        units:
+          type: number
+        price:
+          type: number
+        open_pnl:
+          type: number
+        average_purchase_price:
+          type: number
+        market_value:
+          type: number
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+        trade_date:
+          type: string
+        settlement_date:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        symbol:
+          type: object
+          properties:
+            symbol:
+              type: string
+        units:
+          type: number
+        price:
+          type: number
+        amount:
+          type: number
+        currency:
+          type: object
+          properties:
+            code:
+              type: string

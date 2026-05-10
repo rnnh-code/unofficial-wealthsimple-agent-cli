@@ -1,0 +1,42 @@
+{
+  "account_count": 3,
+  "holding_count": 5,
+  "activity_count": 42,
+  "total_by_currency": {
+    "CAD": 12500.75,
+    "USD": 3200.5
+  },
+  "top_holdings": [
+    {
+      "account_id": "acct-demo-tfsa",
+      "symbol": "XEQT.TO",
+      "raw_symbol": "XEQT",
+      "description": "Demo all-equity ETF holding",
+      "currency": "CAD",
+      "units": 120,
+      "price": 31.25,
+      "market_value": 3750
+    },
+    {
+      "account_id": "acct-demo-rrsp",
+      "symbol": "VFV.TO",
+      "raw_symbol": "VFV",
+      "description": "Demo S&P 500 ETF holding",
+      "currency": "CAD",
+      "units": 45,
+      "price": 140,
+      "market_value": 6300
+    }
+  ],
+  "recent_activity": [
+    {
+      "id": "act-demo-1",
+      "account_id": "acct-demo-tfsa",
+      "trade_date": "YYYY-MM-DD",
+      "type": "CONTRIBUTION",
+      "description": "Demo contribution",
+      "amount": 500,
+      "currency": "CAD"
+    }
+  ]
+}
